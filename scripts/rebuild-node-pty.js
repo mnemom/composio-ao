@@ -28,11 +28,16 @@ try {
   });
   console.log("✅ node-pty rebuilt successfully");
 } catch {
-  console.warn("⚠️  node-pty rebuild failed (non-critical)");
+  console.warn("⚠️  node-pty rebuild failed");
   console.warn("   DirectTerminal may not work correctly");
   console.warn(
     "   Run manually: cd node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty && npx node-gyp rebuild",
   );
-  // Don't fail the install - node-pty rebuild failure is non-critical
+  // In CI, fail the install so a broken node-gyp build cannot pass as green
+  if (process.env.CI) {
+    console.error("❌ CI is set: failing the install because node-pty did not build");
+    process.exit(1);
+  }
+  // Locally, don't fail the install: the rest of the workspace still works
   process.exit(0);
 }
